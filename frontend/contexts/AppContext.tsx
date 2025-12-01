@@ -78,9 +78,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const logout = async () => {
     try {
+      console.log('Début de la déconnexion...');
       setUser(null);
       setFavorites([]);
       await AsyncStorage.multiRemove(['user', 'favorites']);
+      console.log('Déconnexion réussie - user:', null);
     } catch (error) {
       console.error('Error logging out:', error);
     }
@@ -156,3 +158,5 @@ export function useApp() {
   }
   return context;
 }
+
+export const useAppContext = useApp;

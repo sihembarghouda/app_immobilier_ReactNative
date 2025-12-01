@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -18,7 +18,21 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { user, logout, favorites } = useApp();
 
-  const handleLogout = () => {
+  useEffect(() => {
+    console.log('ProfileScreen - user:', user);
+  }, [user]);
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      // Le composant va automatiquement afficher l'écran "Non connecté"
+    } catch (error) {
+      console.error('Erreur lors de la déconnexion:', error);
+      Alert.alert('Erreur', 'Une erreur est survenue lors de la déconnexion');
+    }
+  };
+
+  const confirmLogout = () => {
     Alert.alert(
       'Déconnexion',
       'Êtes-vous sûr de vouloir vous déconnecter ?',
@@ -27,10 +41,7 @@ export default function ProfileScreen() {
         {
           text: 'Se déconnecter',
           style: 'destructive',
-          onPress: async () => {
-            await logout();
-            router.replace('/(tabs)' as any);
-          },
+          onPress: handleLogout,
         },
       ]
     );
@@ -183,7 +194,7 @@ export default function ProfileScreen() {
         )}
 
         {/* Logout Button */}
-        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+        <TouchableOpacity style={styles.logoutButton} onPress={confirmLogout}>
           <FontAwesome name="sign-out" size={22} color="#EF4444" />
           <Text style={styles.logoutButtonText}>Déconnexion</Text>
         </TouchableOpacity>
